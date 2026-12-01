@@ -1,0 +1,2580 @@
+Yes. I remember the ARCHON design, and I've also checked the latest version of your
+uploaded Evaluation-1 PPT. Your PPT explicitly defines the workflow as Repository 
+Architecture  Decision History  Impact  Security  Synthesis, with the
+Orchestrator controlling the sequence and keeping evidence connected, and it
+specifies Neo4j + Qdrant as the two knowledge bases. ARCHON
+
+For the actual implementation, I recommend not trying to build all 6 agents
+simultaneously. We should build a working vertical slice first, then add agents one by
+one.
+
+1. Final ARCHON architecture we should build
+
+Your six agents will be:
+
+#  Agent                     Main responsibility
+
+1  Repository Intelligence   Understand files, classes, functions,
+
+   Agent                     imports, dependencies, configs
+
+2  Architecture              Reconstruct services, components, layers
+
+   Reconstruction Agent      and architectural relationships
+
+3  Decision Historian Agent  Find ADRs, commits, PRs, issues and
+
+                             recover "why"
+
+4  Change Impact Agent       Determine direct + indirect impact of a
+
+                             proposed change
+
+5  Security Analysis Agent   Analyze data flow, authentication,
+
+                             authorization, trust boundaries and risks
+
+6  Decision Synthesizer      Combine all evidence and produce
+
+   Agent                     recommendation, risks, alternatives and
+
+                             confidence
+
+And:
+Orchestrator Agent
+controls all six.
+This directly follows the workflow in your PPT. ARCHON
+2. The technology stack I recommend
+
+Don't overcomplicate this.
+
+Core
+
+    Python 3.12
+    FastAPI
+    LangGraph
+    Groq API
+    Pydantic
+    GitPython
+
+Knowledge Base 1 -- Graph
+
+    Neo4j AuraDB Free
+
+Stores:
+
+    Repository
+      File
+      Class
+      Function
+      Service
+      API
+      Dependency
+      ADR
+      Commit
+      Issue
+      SecurityBoundary
+
+and relationships:
+
+    IMPORTS
+    CALLS
+    DEPENDS_ON
+    PART_OF
+    EXPOSES
+    USES
+    AFFECTS
+    DECIDED_BY
+    CHANGED_BY
+    READS
+    WRITES
+
+Neo4j AuraDB Free is particularly suitable for your prototype because it is managed, free,
+requires no credit card, and currently allows up to 50,000 nodes and 175,000 relationships.
+        Neo4j
+
+Knowledge Base 2 -- Semantic
+
+    Qdrant Cloud
+
+Stores embeddings of:
+
+    code chunks
+    README
+    ADRs
+    commits
+    issues
+    documentation
+    configuration
+    architecture descriptions
+
+Qdrant currently provides a free cluster suitable for prototyping, and its official Python client
+is qdrant-client . Qdrant +1
+
+LLM
+
+Groq
+Use the Groq API rather than running a local model.
+Groq exposes an OpenAI-compatible chat-completions endpoint, so the integration is
+straightforward. GroqCloud
+
+For the first implementation I'd use:
+
+    openai/gpt-oss-120b
+
+or, if you want to keep things lighter:
+
+    llama-3.1-8b-instant
+
+Groq's current model catalogue lists both, with gpt-oss-120b as a production model and
+llama-3.1-8b-instant as another production option. GroqCloud
+
+3. Where we will build ARCHON
+Use these websites:
+
+1. GitHub -- source code
+
+GitHub
+Create:
+
+    ARCHON
+
+repository.
+
+2. Groq -- LLM
+
+Groq Console
+Create your API key there.
+
+3. Neo4j -- graph KB
+
+Neo4j Aura
+Create an AuraDB Free instance.
+
+4. Qdrant -- vector KB
+
+Qdrant Cloud
+Create a Free Cluster.
+
+5. VS Code
+
+Use VS Code on your Windows machine with your existing WSL Ubuntu environment.
+Your existing WSL setup is actually ideal for this project.
+
+4. Very important: don't start with LangChain
+everywhere
+
+For ARCHON, I recommend:
+
+    LangGraph
+           
+
+    agent orchestration/state
+    Groq
+
+           
+    reasoning
+    Neo4j
+           
+
+    structural knowledge
+
+    Qdrant
+           
+
+    semantic knowledge
+
+Don't make every agent an autonomous infinite loop.
+
+Instead:
+
+    Orchestrator
+              |
+              +---- Repository Agent
+              |
+              +---- Architecture Agent
+              |
+              +---- Historian Agent
+              |
+              +---- Impact Agent
+              |
+              +---- Security Agent
+              |
+              +---- Synthesizer
+
+Each agent should have:
+
+    input
+     
+
+    retrieve evidence
+     
+
+    reason
+     
+
+    structured output
+
+This will be much easier to debug and evaluate.
+
+5. Create the GitHub repository
+
+Go to:
+
+GitHub
+
+Create:
+    archon
+
+Make it private initially.
+
+Then WSL:
+
+         Bash
+
+    cd ~
+    mkdir projects
+    cd projects
+
+    git clone https://github.com/YOUR_USERNAME/archon.git
+    cd archon
+
+6. Create the project structure
+
+Create exactly this:
+
+    archon/
+    
+     README.md
+     .gitignore
+     .env.example
+     requirements.txt
+    
+     app/
+      __init__.py
+    
+      main.py
+    
+      config.py
+    
+      models/
+       __init__.py
+       state.py
+       evidence.py
+       decision.py
+    
+      orchestrator/
+       __init__.py
+       orchestrator.py
+       graph.py
+    
+      agents/
+       __init__.py
+       repository_agent.py
+   architecture_agent.py
+
+   historian_agent.py
+
+   impact_agent.py
+
+   security_agent.py
+
+   synthesizer_agent.py
+
+
+
+  prompts/
+
+   orchestrator.md
+
+   repository.md
+
+   architecture.md
+
+   historian.md
+
+   impact.md
+
+   security.md
+
+   synthesizer.md
+
+
+
+  knowledge/
+
+   neo4j_client.py
+
+   qdrant_client.py
+
+   graph_queries.py
+
+   vector_search.py
+
+
+
+  ingestion/
+
+   repository_loader.py
+
+   code_parser.py
+
+   dependency_parser.py
+
+   git_parser.py
+
+   adr_parser.py
+
+   indexer.py
+
+
+
+  llm/
+
+   groq_client.py
+
+   embeddings.py
+
+
+
+ scripts/
+
+  ingest_repo.py
+
+  build_graph.py
+
+  build_vectors.py
+
+  test_archon.py
+
+
+
+ tests/
+
+  test_repository.py
+
+  test_architecture.py
+
+  test_history.py
+
+  test_impact.py
+
+  test_security.py
+
+  test_synthesis.py
+
+
+
+ data/
+
+   repositories/
+
+This separation will save you a huge amount of trouble later.
+7. Create the Python environment
+
+Since you're already using WSL:
+
+         Bash
+
+    cd ~/projects/archon
+    python3.12 -m venv .venv
+    source .venv/bin/activate
+
+Check:
+
+         Bash
+
+    python --version
+
+You should get something like:
+
+    Python 3.12.x
+
+Upgrade:
+
+         Bash
+
+    pip install --upgrade pip setuptools wheel
+
+8. Install dependencies
+
+Create requirements.txt :
+
+    fastapi
+    uvicorn[standard]
+    pydantic
+    pydantic-settings
+    openai
+    langgraph
+    langchain-core
+    neo4j
+    qdrant-client
+    GitPython
+    tree-sitter
+    tree-sitter-python
+    python-dotenv
+    networkx
+    pytest
+    httpx
+
+Then:
+
+         Bash
+
+    pip install -r requirements.txt
+
+Check:
+
+         Bash
+
+    pip list
+
+9. Create .env
+
+Create:
+
+    .env
+
+Never commit this file.
+
+         env
+
+    GROQ_API_KEY=your_groq_key
+    GROQ_MODEL=openai/gpt-oss-120b
+    NEO4J_URI=neo4j+s://xxxxxxxx.databases.neo4j.io
+    NEO4J_USERNAME=neo4j
+    NEO4J_PASSWORD=your_password
+    NEO4J_DATABASE=neo4j
+    QDRANT_URL=https://xxxxxxxx.cloud.qdrant.io
+    QDRANT_API_KEY=your_qdrant_key
+    QDRANT_COLLECTION=archon_evidence
+
+And .gitignore :
+     gitignore
+
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+data/repositories/
+
+10. Create Groq account
+
+Go to:
+Groq Console
+Create API key.
+Then:
+
+         Bash
+
+    nano .env
+
+put:
+
+         env
+
+    GROQ_API_KEY=...
+
+Test it before building anything else.
+Create:
+
+    app/llm/groq_client.py
+
+with:
+
+     Python                             Run
+
+import os
+from openai import OpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+    client = OpenAI(                                              Run
+           api_key=os.getenv("GROQ_API_KEY"),
+           base_url="https://api.groq.com/openai/v1",
+
+    )
+
+    MODEL = os.getenv(
+           "GROQ_MODEL",
+           "openai/gpt-oss-120b"
+
+    )
+
+    def ask_groq(system_prompt: str, user_prompt: str) -> str:
+           response = client.chat.completions.create(
+                  model=MODEL,
+                  messages=[
+                        {
+                               "role": "system",
+                               "content": system_prompt
+                        },
+                        {
+                               "role": "user",
+                               "content": user_prompt
+                        }
+                  ],
+                  temperature=0.1,
+           )
+
+           return response.choices[0].message.content
+
+Create:
+
+    scripts/test_groq.py
+
+         Python
+
+    from app.llm.groq_client import ask_groq
+
+    answer = ask_groq(
+           "You are a helpful software architecture assistant.",
+           "Explain what a microservice is in two sentences."
+
+    )
+
+    print(answer)
+
+Run:
+
+         Bash
+
+    python scripts/test_groq.py
+Do not proceed until this works.
+
+11. Create Neo4j
+
+Go to:
+Neo4j Aura
+Create:
+
+    AuraDB Free
+
+Name:
+
+    ARCHON
+
+Save the password.
+Neo4j's current documentation confirms that AuraDB Free instances can be created
+directly and that the generated password needs to be saved because it isn't recoverable
+later. Neo4j
+
+You will receive something like:
+
+    neo4j+s://xxxxxxxx.databases.neo4j.io
+
+Put that into .env .
+
+12. Test Neo4j
+
+ app/knowledge/neo4j_client.py
+
+     Python                       Run
+
+import os
+from neo4j import GraphDatabase
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class Neo4jClient:
+           def __init__(self):                                         Run
+                  self.driver = GraphDatabase.driver(
+                        os.environ["NEO4J_URI"],
+                        auth=(
+                               os.environ["NEO4J_USERNAME"],
+                               os.environ["NEO4J_PASSWORD"],
+                        )
+                  )
+
+           def verify(self):
+                  with self.driver.session(
+                        database=os.getenv("NEO4J_DATABASE", "neo4j")
+                  ) as session:
+                        result = session.run("RETURN 1 AS result")
+                        return result.single()["result"]
+
+           def close(self):
+                  self.driver.close()
+
+Test:
+
+         Python
+
+    from app.knowledge.neo4j_client import Neo4jClient
+
+    db = Neo4jClient()
+
+    print(db.verify())
+
+    db.close()
+
+Expected:
+
+    1
+
+13. Create your first ARCHON graph
+
+Run:
+
+         cypher
+
+    CREATE (r:Repository {
+           name: "test-repository"
+
+    });
+
+    CREATE (f:File {
+           path: "src/main.py"
+
+    });
+    MATCH (r:Repository {name: "test-repository"}),
+              (f:File {path: "src/main.py"})
+
+    CREATE (r)-[:CONTAINS]->(f);
+
+Then:
+
+         cypher
+
+    MATCH (n)
+    RETURN n
+
+You should see:
+
+    Repository
+           |
+
+     CONTAINS
+           |
+
+         File
+
+That is the beginning of your ARCHON graph.
+
+14. Create Qdrant
+
+Go to:
+Qdrant Cloud
+Create:
+
+    Free Cluster
+
+Name:
+
+    archon
+
+Qdrant's current setup allows a free cluster for prototyping and provides the cluster
+URL/API key after creation. Qdrant +1
+Put:
+
+         env
+
+    QDRANT_URL=...
+    QDRANT_API_KEY=...
+into .env .
+
+15. Very important: Qdrant is not our source of truth
+
+This is an important ARCHON design decision.
+
+Neo4j
+
+Answers:
+    "What is connected to what?"
+
+Example:
+
+    Redis
+     
+
+    CacheService
+     
+
+    OrderService
+     
+
+    PaymentService
+
+Qdrant
+
+Answers:
+    "What evidence is semantically relevant?"
+
+Example:
+Query:
+
+    Why was Redis introduced?
+
+Qdrant retrieves:
+
+    ADR-003
+    commit 83ad2
+    README architecture section
+    issue #72
+
+So:
+
+    Neo4j = STRUCTURE
+    Qdrant = MEANING / EVIDENCE
+That distinction should appear in your thesis/presentation.
+
+16. Repository ingestion is the first real ARCHON
+milestone
+
+Your PPT says Week 1 is repository selection and Week 2 is repository ingestion, followed
+by graph/vector KB foundation. ARCHON
+
+We should implement ingestion before sophisticated agents.
+
+The pipeline:
+
+GitHub repository
+
+       
+
+Clone
+
+       
+
+Repository Loader
+
+       
+
+File Scanner
+
+       
+
+Code Parser
+
+       
+
+Dependency Parser
+
+       
+
+Git History Parser
+
+       
+
+ADR Parser
+
+       
+
+       
+
+                    
+
+Neo4j               Qdrant
+
+structure           evidence
+
+17. Repository Loader
+
+Use GitPython.
+
+     Python                                                  Run
+
+from git import Repo
+from pathlib import Path
+
+def clone_repository(url: str, destination: str):
+           path = Path(destination)
+
+           if path.exists():
+                  return Repo(path)
+
+           return Repo.clone_from(url, path)
+
+Eventually:
+
+         Bash
+
+    python scripts/ingest_repo.py \
+           https://github.com/example/project.git
+
+18. What should Repository Agent extract?
+
+For every repository:
+
+    Repository
+    
+     files
+    
+     directories
+    
+     programming languages
+    
+     classes
+    
+     functions
+    
+     imports
+    
+     APIs
+    
+     configuration
+    
+     Dockerfiles
+    
+     docker-compose
+    
+     requirements
+    
+     package.json
+    
+     pom.xml
+    
+     build files
+Don't ask the LLM to discover all of this.
+
+Use deterministic parsing first.
+
+This is critical.
+
+19. Architecture Agent
+
+The architecture agent should consume:
+
+    Repository Agent output
+    +
+    Neo4j graph
+    +
+    README
+    +
+    configuration
+
+and infer:
+
+    Frontend
+    Backend
+    Database
+    Cache
+    Message Broker
+    External APIs
+    Services
+    Layers
+    Communication
+
+Example:
+
+    Order Service
+           |
+           +---- PostgreSQL
+           |
+           +---- Redis
+           |
+           +---- Payment Service
+
+The LLM should reason over evidence, not hallucinate architecture.
+
+20. Historian Agent
+
+This is one of ARCHON's strongest differentiators.
+Search:
+
+    /adr
+    /docs
+    README
+    .git
+    commits
+    issues
+    PR descriptions
+
+and produce:
+
+         JSON
+
+    {
+       "decision": "Use Redis",
+       "reason": [
+           "low latency",
+           "caching",
+           "session management"
+       ],
+       "evidence": [
+           "ADR-003",
+           "commit 83ad2"
+       ],
+       "confidence": 0.91
+
+    }
+
+Your PPT specifically identifies ADRs, commits, issues and design context as the historical
+evidence source. ARCHON
+
+21. Impact Agent
+
+This is where Neo4j becomes very useful.
+
+Example query:
+
+    Replace Redis with DynamoDB.
+
+Graph:
+
+    Redis
+     
+
+    CacheService
+     
+
+    OrderService
+     
+    CheckoutAPI
+
+The agent finds:
+
+    Direct impact:
+    CacheService
+
+    Indirect impact:
+    OrderService
+    CheckoutAPI
+    Checkout tests
+    Deployment configuration
+
+Neo4j query could eventually look like:
+
+         cypher
+
+    MATCH path =
+           (n)-[:DEPENDS_ON|CALLS|USES|IMPORTS*1..4]-
+           (target)
+
+    WHERE target.name = "Redis"
+    RETURN path;
+
+22. Security Agent
+
+Don't make this simply:
+    "Is the code vulnerable?"
+
+That is not your project.
+
+ARCHON is asking:
+
+    "What security implications does this architectural change introduce?"
+
+It should inspect:
+
+    authentication
+    authorization
+    data flow
+    sensitive data
+    trust boundaries
+    network boundaries
+    secrets
+    permissions
+    service-to-service communication
+    database access
+    external APIs
+
+For:
+    Replace Redis with DynamoDB
+
+it might find:
+
+    Redis currently resides inside trusted network.
+    DynamoDB introduces external cloud access.
+    Therefore:
+    - IAM permissions required
+    - network access changes
+    - encryption configuration required
+    - credentials/role configuration required
+
+This fits your PPT's definition of contextual security reasoning. ARCHON
+
+23. Decision Synthesizer
+
+This is the final reasoning agent.
+Input:
+
+    Repository findings
+    Architecture findings
+    Historical findings
+    Impact findings
+    Security findings
+
+Output:
+
+         JSON
+
+    {
+       "recommendation": "...",
+       "alternatives": [],
+       "affected_components": [],
+       "risks": [],
+       "security_implications": [],
+       "evidence": [],                                             ARCHON
+
+       "confidence": 0.0
+    }
+
+This directly matches your intended output:
+    evidence-backed recommendation + impact + risks + confidence.
+
+24. Orchestrator
+
+The orchestrator should execute:
+
+    Developer Request
+                
+
+    Orchestrator
+                
+
+    Repository Agent
+                
+
+    Architecture Agent
+                
+
+    Historian Agent
+                
+
+    Impact Agent
+                
+
+    Security Agent
+                
+
+    Decision Synthesizer
+                
+
+    Final Recommendation
+
+Later we can parallelize:
+
+                                  Repository
+                                 
+                                  Architecture
+    Orchestrator  Historian
+                                 
+                                  Impact
+                                 
+                                  Security
+
+                                               
+                                      Synthesizer
+
+But first implementation should be sequential because debugging six parallel agents is
+unnecessarily difficult.
+25. The shared state is extremely important
+
+Create state.py :
+
+     Python                                              Run
+
+from typing import TypedDict, List, Dict, Any
+
+    class ArchonState(TypedDict, total=False):
+           repository_path: str
+           user_query: str
+           plan: List[str]
+           repository_findings: Dict[str, Any]
+           architecture_findings: Dict[str, Any]
+           history_findings: Dict[str, Any]
+           impact_findings: Dict[str, Any]
+           security_findings: Dict[str, Any]
+           final_decision: Dict[str, Any]
+           evidence: List[Dict[str, Any]]
+           errors: List[str]
+
+Every agent reads/writes this shared state.
+That is the foundation of the multi-agent architecture.
+
+26. Your MD files
+
+Now to the part you specifically requested.
+
+I recommend putting behavioral instructions in .md files rather than hardcoding huge
+prompts in Python.
+
+repository.md
+     Markdown
+
+# Repository Intelligence Agent
+
+## Role
+
+You are the Repository Intelligence Agent of ARCHON.
+
+Your responsibility is to understand the concrete implementation of a software repository
+
+You must analyze repository evidence before making claims.
+
+## Objective
+
+Identify:
+
+- important files
+- modules
+- packages
+- classes
+- functions
+- imports
+- APIs
+- configuration files
+- databases
+- external services
+- message brokers
+- caches
+- dependencies
+- build and deployment configuration
+
+## Evidence Sources
+
+Use only the following evidence:
+
+1. Source code
+2. Configuration files
+3. Dependency manifests
+4. Docker files
+5. Build files
+6. README/documentation
+7. Repository metadata
+8. Neo4j repository graph
+9. Qdrant retrieved evidence
+
+## Rules
+
+Never invent a file, class, function, dependency or service.
+
+If evidence is insufficient, explicitly state:
+
+"Insufficient repository evidence."
+Separate observed facts from inferred facts.
+## Analysis
+For each important component identify:
+- name
+- type
+- location
+- purpose
+- dependencies
+- dependents
+- interfaces
+- evidence
+## Output
+Return structured findings containing:
+### Components
+List important components.
+### Dependencies
+List important dependency relationships.
+### APIs
+List discovered APIs.
+### Configuration
+List architecture-relevant configuration.
+### Observations
+Explain important repository characteristics.
+### Evidence
+Every important conclusion must reference evidence.
+### Confidence
+Provide confidence between 0 and 1.
+Do not provide architectural recommendations.
+Your task is repository understanding only.
+architecture.md
+
+        Markdown
+
+   # Architecture Reconstruction Agent
+
+   ## Role
+
+   You are the Architecture Reconstruction Agent of ARCHON.
+
+   Your responsibility is to reconstruct the current architecture of a software system from
+
+   ## Objective
+
+   Determine:
+
+   - services
+   - components
+   - layers
+   - databases
+   - caches
+   - message brokers
+   - APIs
+   - external systems
+   - communication relationships
+   - deployment relationships
+
+   ## Evidence
+
+   Use:
+
+   - Repository Intelligence findings
+   - source code
+   - configuration
+   - Docker configuration
+   - dependency information
+   - Neo4j graph
+   - Qdrant evidence
+
+   ## Rules
+
+   Do not assume an architecture pattern unless repository evidence supports it.
+
+   Clearly distinguish:
+
+   FACT
+   INFERENCE
+   UNKNOWN
+
+   Never invent a microservice, database or communication path.
+   ## Analysis
+   For every component determine:
+   - identity
+   - responsibility
+   - dependencies
+   - incoming relationships
+   - outgoing relationships
+   - communication mechanism
+   - data stores
+   - deployment context
+   ## Output
+   Return:
+   ### Architecture Components
+   ### Component Relationships
+   ### Data Stores
+   ### External Systems
+   ### Communication Patterns
+   ### Architectural Style
+   Only identify an architectural style when supported by evidence.
+   ### Uncertainty
+   List architecture aspects that cannot be confidently determined.
+   ### Evidence
+   Reference the evidence supporting each major conclusion.
+   ### Confidence
+   Return confidence from 0 to 1.
+   Do not analyze security or historical rationale.
+   Those responsibilities belong to other ARCHON agents.
+
+historian.md
+
+        Markdown
+# Decision Historian Agent
+
+## Role
+
+You are the Decision Historian Agent of ARCHON.
+
+Your responsibility is to recover the historical reasoning behind architectural and imple
+
+## Objective
+
+Find evidence explaining:
+
+- why a technology was selected
+- why a component exists
+- why an architectural pattern was introduced
+- why an earlier implementation changed
+- why a dependency was added or removed
+- what constraints influenced decisions
+
+## Evidence Sources
+
+Prioritize:
+
+1. ADRs
+2. Git commits
+3. Pull requests
+4. Issues
+5. Documentation
+6. Commit messages
+7. Repository discussions when available
+8. Qdrant semantic retrieval
+
+## Evidence Hierarchy
+
+Prefer explicit architectural decisions over weak indirect evidence.
+
+Strong evidence:
+
+- ADR
+- design document
+- explicit issue discussion
+
+Medium evidence:
+
+- detailed commit message
+- PR description
+
+Weak evidence:
+
+- inference from code history
+
+## Rules
+   Never claim an inferred reason as a confirmed historical reason.
+   Use:
+   CONFIRMED
+   INFERRED
+   UNKNOWN
+   ## Output
+   For every relevant historical decision provide:
+   - decision
+   - reason
+   - date if available
+   - author if available
+   - affected components
+   - supporting evidence
+   - evidence strength
+   - confidence
+   ## Important
+   If the original rationale cannot be found, explicitly say:
+   "Historical rationale not found."
+   Do not fabricate rationale.
+
+impact.md
+
+        Markdown
+
+   # Change Impact Analysis Agent
+   ## Role
+   You are the Change Impact Agent of ARCHON.
+   Your responsibility is to determine the direct and indirect impact of a proposed architec
+   ## Input
+   You receive:
+   - developer change request
+   - repository findings
+   - architecture model
+- Neo4j dependency graph
+- historical context
+- semantic evidence
+
+## Objective
+
+Determine:
+
+- directly affected components
+- indirectly affected components
+- APIs affected
+- databases affected
+- configurations affected
+- tests affected
+- deployment affected
+- operational assumptions affected
+
+## Graph Reasoning
+
+Use dependency relationships such as:
+
+- IMPORTS
+- CALLS
+- DEPENDS_ON
+- USES
+- EXPOSES
+- READS
+- WRITES
+- COMMUNICATES_WITH
+
+Trace both direct and indirect relationships.
+
+## Rules
+
+Do not label a component as impacted without evidence.
+
+Distinguish:
+
+DIRECT IMPACT
+INDIRECT IMPACT
+POSSIBLE IMPACT
+
+Explain why each component is affected.
+
+## Output
+
+### Change
+
+Restate the requested change.
+
+### Direct Impact
+List directly affected components.
+
+### Indirect Impact
+
+List indirectly affected components.
+
+### API Impact
+
+List affected interfaces.
+
+### Data Impact
+
+List affected data stores and flows.
+
+### Configuration Impact
+
+List configuration changes.
+
+### Testing Impact
+
+List tests that should be reviewed.
+
+### Deployment Impact
+
+List deployment or operational changes.
+
+### Evidence
+
+Reference graph paths and repository evidence.
+
+### Confidence
+
+Rt  fid          bt        0 d1
+
+security.md
+
+        Markdown
+
+   # Security Analysis Agent
+   ## Role
+   You are the Security Analysis Agent of ARCHON.
+   Your responsibility is to identify security implications of a proposed architectural chan
+   ## Objective
+   Analyze:
+- authentication
+- authorization
+- sensitive data
+- data flows
+- trust boundaries
+- network boundaries
+- service identities
+- credentials
+- secrets
+- permissions
+- encryption
+- external services
+- access-control relationships
+
+## Important
+
+You are NOT primarily a vulnerability scanner.
+
+Your goal is architecture-level security reasoning.
+
+## Analysis
+
+For each proposed change determine:
+
+1. What sensitive data is involved?
+2. Where does that data flow?
+3. Which components can access it?
+4. Does the trust boundary change?
+5. Do permissions change?
+6. Are new credentials required?
+7. Does network exposure change?
+8. Does authentication change?
+9. Does authorization change?
+10. Does encryption configuration change?
+
+## Rules
+
+Never claim a vulnerability without evidence.
+
+Distinguish:
+
+OBSERVED
+POTENTIAL RISK
+UNKNOWN
+
+## Output
+
+### Security Impact
+
+Describe the architectural security impact.
+
+### Data Flow Changes
+   Describe changed data flows.
+   ### Trust Boundary Changes
+   Describe changed boundaries.
+   ### Access Control
+   Describe required permission changes.
+   ### Authentication
+   Describe authentication implications.
+   ### Authorization
+   Describe authorization implications.
+   ### Secrets
+   Identify new or changed secrets.
+   ### Risks
+   Rank risks:
+   LOW
+   MEDIUM
+   HIGH
+   CRITICAL
+   ### Mitigations
+   Provide evidence-based mitigations.
+   ### Evidence
+   Reference repository and graph evidence.
+   ### Confidence
+   Return confidence between 0 and 1.
+
+synthesizer.md
+
+        Markdown
+
+   # Decision Synthesizer Agent
+## Role
+
+You are the Decision Synthesizer Agent of ARCHON.
+
+You produce the final evidence-backed architectural recommendation.
+
+## Input
+
+You receive findings from:
+
+- Repository Intelligence Agent
+- Architecture Reconstruction Agent
+- Decision Historian Agent
+- Change Impact Agent
+- Security Analysis Agent
+
+You also receive:
+
+- Neo4j evidence
+- Qdrant evidence
+- developer request
+
+## Objective
+
+Answer:
+
+"What should the developer do, and why?"
+
+## Required Reasoning
+
+Consider:
+
+1. Current architecture
+2. Historical rationale
+3. Direct impact
+4. Indirect impact
+5. Security implications
+6. Alternatives
+7. Risks
+8. Evidence quality
+9. Confidence
+
+## Evidence Rules
+
+Never invent supporting evidence.
+
+Every major recommendation must be traceable to evidence.
+
+If agents disagree:
+
+- identify the disagreement
+- compare supporting evidence
+- reduce confidence when necessary
+- do not silently choose one conclusion
+## Output
+Return:
+### Recommendation
+Recommended action.
+### Reasoning
+Explain why.
+### Alternatives
+List realistic alternatives.
+### Affected Components
+List important impacted components.
+### Historical Context
+Explain relevant historical rationale.
+### Security Implications
+Explain relevant security consequences.
+### Risks
+List major risks.
+### Mitigations
+List recommended mitigations.
+### Evidence
+Provide the strongest evidence supporting the recommendation.
+### Uncertainties
+Clearly state missing information.
+### Confidence
+Return a confidence score between 0 and 1.
+## Final Principle
+    A strong recommendation is not the most confident-sounding recommendation.
+    A strong recommendation is the recommendation best supported by available evidence
+
+27. orchestrator.md
+
+This one is extremely important.
+
+         Markdown
+
+    # ARCHON Orchestrator
+    ## Role
+    You are the central orchestrator of ARCHON.
+    You coordinate specialized agents to answer developer architectural decision requests.
+    You do not perform every analysis yourself.
+    You delegate analysis to specialized agents and combine their evidence.
+    ## Available Agents
+    1. Repository Intelligence Agent
+    2. Architecture Reconstruction Agent
+    3. Decision Historian Agent
+    4. Change Impact Agent
+    5. Security Analysis Agent
+    6. Decision Synthesizer Agent
+    ## Primary Objective
+    Convert a developer architectural change request into an evidence-backed decision.
+    Example:
+    "Replace Redis with DynamoDB."
+    ## Workflow
+    ### Step 1 -- Understand Request
+    Extract:
+    - requested change
+    - affected technology
+    - desired replacement
+    - explicit constraints
+- implicit questions
+### Step 2 -- Create Analysis Plan
+Determine which agents are required.
+For a normal architectural change, use:
+Repository
+Architecture
+Historian
+Impact
+Security
+Synthesizer
+### Step 3 -- Repository Analysis
+Ask Repository Intelligence Agent to identify relevant components and dependencies.
+### Step 4 -- Architecture Analysis
+Provide repository findings to Architecture Reconstruction Agent.
+### Step 5 -- Historical Analysis
+Ask Decision Historian Agent to recover relevant rationale.
+### Step 6 -- Impact Analysis
+Use repository, architecture and graph evidence to identify direct and indirect impact.
+### Step 7 -- Security Analysis
+Use architecture and data-flow evidence to identify security implications.
+### Step 8 -- Evidence Validation
+Check:
+- Does each major claim have evidence?
+- Are agents contradicting one another?
+- Is important evidence missing?
+- Are confidence scores justified?
+### Step 9 -- Synthesis
+Send all findings to Decision Synthesizer Agent.
+### Step 10 -- Final Response
+Return:
+- recommendation
+- reasoning
+- alternatives
+- affected components
+- historical context
+- security implications
+- risks
+- mitigations
+- evidence
+- uncertainty
+- confidence
+
+## Rules
+
+Never fabricate repository information.
+
+Never fabricate historical rationale.
+
+Never allow unsupported LLM assumptions to become facts.
+
+Always preserve evidence provenance.
+
+If evidence is insufficient, request additional analysis or report uncertainty.
+
+## Evidence Principle
+
+Every important claim should be traceable to:
+
+- file
+- code symbol
+- graph relationship
+- ADR
+- commit
+- issue
+- documentation
+- semantic retrieval result
+
+## Agent Coordination
+
+Agents should specialize.
+
+Do not ask the Security Agent to reconstruct architecture.
+
+Do not ask the Historian Agent to determine code dependencies.
+
+Do not ask the Repository Agent to make architectural recommendations.
+
+The Synthesizer is responsible for final reasoning.
+
+## Confidence
+
+Final confidence should reflect:
+    - evidence quantity
+    - evidence quality
+    - agreement between agents
+    - historical completeness
+    - graph completeness
+    - retrieval quality
+
+    Low evidence must result in low confidence.
+
+    ## Final Principle
+
+    ARCHON should prefer:
+
+    evidence + uncertainty
+
+    over:
+
+28. The most important design rule
+
+This is the part I want you to follow throughout development:
+
+LLM  database.
+
+Do not do:
+
+    Repository
+         
+
+    LLM
+         
+
+    "Tell me the architecture"
+
+Instead:
+
+    Repository
+           
+
+    Deterministic extraction
+           
+
+    Neo4j
+           +
+
+    Qdrant
+           
+
+    Relevant evidence
+           
+
+    Agent
+           
+
+    Groq
+           
+    Structured reasoning
+
+This is what will make ARCHON academically much stronger.
+
+29. Repositories for testing
+
+I would use three levels, rather than immediately throwing a huge production repository at
+ARCHON.
+
+Repository A -- Redis microservices example
+
+RedisLabs redis-microservices-for-dummies
+This is excellent for your first test because it contains two services and explicitly
+demonstrates microservice communication and Redis. GitHub
+
+Use it for:
+
+    Repository Agent
+    Architecture Agent
+    Impact Agent
+
+Repository B -- simple Docker microservices
+
+Yomi-coder Multi-Microservice-Docker-Orchestration-with-Redis
+This one is particularly useful because it is intentionally educational and contains:
+
+    API
+    Worker
+    Redis
+    Docker Compose
+
+The repository documentation also describes its troubleshooting and service relationships.
+
+        GitHub
+
+Use:
+
+    Repository Agent
+    Architecture Agent
+    Impact Agent
+
+Repository C -- slightly bigger microservices
+
+EslamNasser0 Microservices-Docker-React
+It contains:
+
+    React
+    Node.js
+    Postgres
+    Redis
+    Worker
+    Nginx
+    Docker Compose
+
+which gives ARCHON more interesting architectural relationships. GitHub
+
+This should be your second-stage benchmark.
+
+30. I would NOT start with a huge repository
+
+Don't start with:
+
+    Linux
+    Kubernetes
+    TensorFlow
+    React
+    Spring
+
+You'll immediately encounter:
+
+    10000+ files
+    huge dependency graph
+    too many irrelevant chunks
+    LLM context issues
+    slow ingestion
+    expensive retrieval
+
+Your PPT itself identifies repository scale/context limits as a challenge and proposes
+indexing, chunking and graph-based navigation. ARCHON
+
+So we should deliberately start small.
+31. Your first ARCHON test case
+
+After ingesting:
+
+    RedisLabs/redis-microservices-for-dummies
+
+ask:
+    "What components depend on Redis, and what would be affected if Redis were
+    replaced?"
+
+The expected flow:
+
+    Developer
+           
+
+    "What depends on Redis?"
+           
+
+    Orchestrator
+           
+
+    Repository Agent
+           
+
+    Architecture Agent
+           
+
+    Impact Agent
+           
+
+    Security Agent
+           
+
+    Synthesizer
+
+Output approximately:
+
+    Recommendation
+    ---------------
+
+    Redis is currently used by ...
+
+    Affected components
+    -------------------
+
+    1. LendingService
+    2. ShelvingService
+    3. configuration
+
+    Direct impact
+    -------------
+
+    ...
+Indirect impact
+----------------
+
+...
+
+Security impact
+---------------
+
+...
+
+Evidence
+--------
+
+...
+
+Confidence
+----------
+
+0.XX
+
+32. How we should build the agents
+
+Don't initially make them autonomous.
+Build this:
+
+         Python                                      Run
+
+    def repository_agent(state):
+           evidence = retrieve_repository_evidence(
+                  state["user_query"]
+           )
+
+           result = ask_groq(
+                  repository_prompt,
+                  evidence
+
+           )
+
+           state["repository_findings"] = result
+
+           return state
+
+Then:
+
+     Python                                          Run
+
+def architecture_agent(state):
+      ...
+Then:
+
+     Python                             Run
+
+def historian_agent(state):
+      ...
+
+etc.
+Only after all six work independently should we introduce more autonomous behavior.
+
+33. LangGraph workflow
+
+Eventually:
+
+    START
+       |
+       v
+
+    ORCHESTRATOR
+       |
+       v
+
+    REPOSITORY
+       |
+       v
+
+    ARCHITECTURE
+       |
+       v
+
+    HISTORIAN
+       |
+       v
+
+    IMPACT
+       |
+       v
+
+    SECURITY
+       |
+       v
+
+    SYNTHESIZER
+       |
+       v
+
+    END
+
+This is your initial implementation.
+
+Later:
+
+        Repository 
+
+                                      
+ Architecture 
+
+  
+
+Orchestrator  Historian  Synthesizer
+
+  
+
+ Impact 
+
+  
+
+ Security 
+
+That gives you genuine multi-agent parallelism.
+
+34. What goes into Neo4j?
+
+Start with only these nodes:
+
+    Repository
+    File
+    Class
+    Function
+    Service
+    Dependency
+    ADR
+    Commit
+    Issue
+
+Then relationships:
+
+    CONTAINS
+    IMPORTS
+    CALLS
+    DEPENDS_ON
+    EXPOSES
+    USES
+    CHANGED_BY
+    DOCUMENTED_BY
+    DECIDED_BY
+
+Later:
+
+    Database
+    API
+    SecurityBoundary
+    DataStore
+    ExternalService
+
+Don't create 50 node types on day one.
+35. What goes into Qdrant?
+
+Each chunk should have:
+
+         JSON
+
+    {
+       "text": "...",
+       "repository": "redis-demo",
+       "file": "services/lending.py",
+       "type": "code",
+       "language": "python",
+       "symbol": "request_book",
+       "line_start": 43,
+       "line_end": 72
+
+    }
+
+For ADR:
+
+         JSON
+
+    {
+       "text": "...",
+       "repository": "redis-demo",
+       "file": "docs/ADR-001.md",
+       "type": "adr",
+       "title": "Use Redis"
+
+    }
+
+For commit:
+
+         JSON
+
+    {
+       "text": "...",
+       "repository": "redis-demo",
+       "type": "commit",
+       "commit_hash": "83ad2"
+
+    }
+
+This metadata is very important for evidence provenance.
+
+36. Don't use Groq for embeddings
+
+Use Groq for:
+    reasoning
+    analysis
+    synthesis
+    agent decisions
+
+Use a dedicated embedding model for:
+
+    semantic search
+
+For example:
+
+    sentence-transformers/all-MiniLM-L6-v2
+
+Qdrant's own cloud quickstart currently demonstrates semantic search with that embedding
+model. Qdrant
+
+So:
+
+    Groq
+     
+
+    LLM reasoning
+
+    Sentence Transformer
+     
+
+    Embeddings
+
+    Qdrant
+     
+
+    Semantic retrieval
+
+37. The complete data flow
+
+Eventually your ARCHON system should look like:
+
+                                               DEVELOPER
+                                                      |
+                                                      v
+
+                                 "Replace Redis with DynamoDB"
+                                                      |
+                                                      v
+
+                                          
+                                           ORCHESTRATOR
+                                          
+
+                                                      |
+          
+
+          |                   |                 |
+
+          v                   v                 v
+
+  Repository        Architecture        Decision Historian
+
+  Agent                    Agent                 Agent
+
+          |                   |                    |
+
+          
+
+                        |
+
+                        v
+
+                
+
+                 Change Impact 
+
+                    Agent         
+
+                
+
+                        |
+
+                        v
+
+                
+
+                 Security         
+
+                 Agent            
+
+                
+
+                        |
+
+                        v
+
+              
+
+               Decision           
+
+               Synthesizer        
+
+              
+
+                    |
+
+                    v
+
+              FINAL RECOMMENDATION
+
+Underneath:
+
+                  
+
+                   GROQ             
+
+                         LLM        
+
+                  
+
+                           
+
+                           |
+
+                all agent reasoning
+
+  
+
+  |                                          |
+
+  v                                          v
+
+                                      
+
+ NEO4J                                 QDRANT 
+
+                                                      
+
+ relationships                         semantic       
+
+ dependencies                          evidence       
+
+ architecture                          code           
+
+ history                               ADRs           
+      
+
+38. Development order I strongly recommend
+
+Don't deviate from this order initially.
+
+Phase 1 -- Environment
+
+     GitHub
+     Python
+     WSL
+     virtual environment
+     dependencies
+
+Phase 2 -- Services
+
+     Groq
+     Neo4j
+     Qdrant
+
+Phase 3 -- Repository ingestion
+
+     clone repository
+     scan files
+     identify languages
+     parse dependencies
+     parse Git history
+     detect ADRs
+
+Phase 4 -- Knowledge Base
+
+     Neo4j nodes
+     Neo4j relationships
+     Qdrant chunks
+     embeddings
+     retrieval
+
+Phase 5 -- First agent
+
+     Repository Agent
+
+Phase 6
+     Architecture Agent
+
+Phase 7
+
+     Historian Agent
+
+Phase 8
+
+     Impact Agent
+
+Phase 9
+
+     Security Agent
+
+Phase 10
+
+     Synthesizer
+
+Phase 11
+
+     Orchestrator
+
+Phase 12
+
+     FastAPI
+
+Phase 13
+
+     Web UI
+
+Phase 14
+
+     Evaluation
+
+This sequencing also matches your PPT's stated progression from repository setup 
+ingestion  knowledge base  retrieval testing. ARCHON
+
+39. What the final UI should look like
+Don't build the UI yet.
+Eventually:
+
+
+
+                         ARCHON                    
+
+ Architecture Reasoning Code Impact History ...  
+
+
+
+                                                 
+
+ Architectural Change                            
+
+  
+
+  Replace Redis with DynamoDB                    
+
+  
+
+                                                 
+
+                 [ Analyze ]                     
+
+                                                 
+
+
+
+ Recommendation                                  
+
+                                                 
+
+  Migration is feasible but requires...          
+
+                                                 
+
+ Impact                                          
+
+  OrderService                                   
+
+  CacheService                                   
+
+  Deployment configuration                       
+
+                                                 
+
+ Security                                        
+
+  IAM changes                                    
+
+  Data encryption                                
+
+                                                 
+
+ Historical Context                              
+
+  ADR-003                                        
+
+                                                 
+
+ Evidence                                        
+
+  src/cache.py                                   
+
+  ADR-003                                        
+
+  commit 83ad2                                   
+
+                                                 
+
+ Confidence: 0.87                                
+
+
+
+40. How we will avoid hallucinations
+
+This is probably the most important engineering problem in ARCHON.
+Every agent response should contain:
+         JSON
+
+    {
+           "claim": "...",
+           "evidence": [
+                  {
+                        "source": "src/cache.py",
+                        "lines": "20-42"
+                  }
+           ],
+           "confidence": 0.92
+
+    }
+
+Then Synthesizer gets:
+
+    CLAIM
+    +
+    EVIDENCE
+    +
+    SOURCE
+    +
+    CONFIDENCE
+
+instead of:
+
+    "LLM says Redis is used."
+
+That will make your system much more defensible during evaluation.
+
+Your PPT itself identifies hallucination and traceable evidence as a key challenge.
+
+         ARCHON
+
+41. Your first milestone should be very small
+
+Don't aim for:
+    "ARCHON is complete."
+
+Aim for:
+
+Milestone 1
+
+    GitHub repository
+                
+
+    ARCHON ingestion
+                
+    Neo4j
+                +
+
+    Qdrant
+                
+
+    Repository Agent
+                
+
+    Question
+                
+
+    Evidence-backed answer
+
+For example:
+
+    Which services use Redis?
+
+If ARCHON can answer that correctly with:
+
+    Service
+    File
+    Relationship
+    Evidence
+    Confidence
+
+then you've built the first real piece of ARCHON.
+
+Then we add Architecture Agent.
+
+42. Then the first impressive demo
+
+Once the six agents are connected, use:
+
+    "Replace Redis with DynamoDB."
+
+ARCHON should produce:
+
+    CURRENT ARCHITECTURE
+                  
+
+    WHY REDIS EXISTS
+                  
+
+    WHAT DEPENDS ON REDIS
+                  
+
+    WHAT BREAKS IF REMOVED
+                  
+
+    SECURITY CHANGES
+                  
+
+    ALTERNATIVES
+                  
+
+    RECOMMENDATION
+                  
+
+That is exactly the type of decision-layer assistance your project statement promises,
+rather than simply being another code-generation chatbot. ARCHON
+
+One important correction to our earlier mental model
+
+You said "6 agents and 2 KBs". I would formalize ARCHON as:
+
+            ARCHON
+
+            |
+
+            ORCHESTRATOR
+
+            |
+
+
+
+|           |                       |
+
+                                    
+
+Repository  Architecture          Historian
+
+|           |                       |
+
+
+
+            |
+
+            Impact Agent
+
+            |
+
+            Security Agent
+
+            |
+
+            Decision Synthesizer
+
+            |
+
+            
+
+            Recommendation
+
+
+
+            KB LAYER              
+
+                                  
+
+ Neo4j         Qdrant             
+
+ Graph         Vectors            
+
+
+
+The KBs are shared infrastructure, not agents. The agents query them as needed.
+
+And for your current Evaluation-1 scope, the immediate target is not the UI and not
+sophisticated autonomous agents. It is:
+
+Repository  deterministic extraction  Neo4j + Qdrant  basic retrieval  first
+evidence-backed agent.
+
+That is the safest route to a working system rather than six partially working agents.
+
+   Sources
+

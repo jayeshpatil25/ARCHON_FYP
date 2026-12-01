@@ -1,0 +1,578 @@
+\documentclass[tikz,border=12pt]{standalone}
+
+\usepackage{tikz}
+\usetikzlibrary{
+    arrows.meta,
+    positioning,
+    fit,
+    backgrounds,
+    calc,
+    shapes.geometric
+}
+\usepackage{xcolor}
+
+% ---------------------------------------------------------
+% Colors
+% ---------------------------------------------------------
+\definecolor{archonblue}{RGB}{47,115,201}
+\definecolor{archongreen}{RGB}{77,155,104}
+\definecolor{archongold}{RGB}{212,155,37}
+\definecolor{archonpurple}{RGB}{142,103,184}
+\definecolor{archonred}{RGB}{198,90,90}
+\definecolor{bordergray}{RGB}{157,178,201}
+\definecolor{textdark}{RGB}{30,48,72}
+\definecolor{lightblue}{RGB}{237,245,255}
+\definecolor{lightgreen}{RGB}{232,247,236}
+\definecolor{lightgold}{RGB}{255,246,223}
+\definecolor{lightpurple}{RGB}{242,234,255}
+\definecolor{lightred}{RGB}{255,240,240}
+\definecolor{lightorange}{RGB}{255,244,223}
+
+\begin{document}
+% ---------------------------------------------------------
+% TikZ Styles
+% ---------------------------------------------------------
+\tikzset{
+    archbox/.style={
+        rectangle,
+        rounded corners=3pt,
+        draw=bordergray,
+        line width=0.8pt,
+        align=center,
+        text=textdark,
+        minimum height=1.15cm,
+        inner sep=7pt
+    },
+    % Main agents
+    agent/.style={
+        archbox,
+        fill=lightblue,
+        text width=3.15cm,
+        minimum height=3.15cm
+    },
+    securityagent/.style={
+        archbox,
+        fill=lightpurple,
+        draw=archonpurple,
+        text width=3.15cm,
+        minimum height=3.15cm
+    },
+    flow/.style={
+        -{Latex[length=3mm]},
+        line width=0.9pt,
+        draw=textdark
+    },
+    memoryflow/.style={
+        flow,
+        dashed,
+        line width=0.7pt
+    },
+    title/.style={
+        font=\bfseries\Large,
+        text=textdark
+    },
+    subtitle/.style={
+        font=\small,
+        text=gray
+    },
+    agenttitle/.style={
+        font=\bfseries\small,
+        text=textdark
+    },
+    smalltext/.style={
+        font=\scriptsize,
+        align=left,
+        text=textdark
+    },
+}
+
+
+\begin{tikzpicture}[node distance=0.35cm and 0.35cm]
+% \draw[help lines, shift={(-20,-50)}] grid(50,50);
+% =========================================================
+% TITLE
+% =========================================================
+
+\node[
+    title,
+    text width=14cm
+] (title)
+{ARCHON -- Focused FYP Architecture};
+
+\node[
+    below=0.05cm of title,
+    subtitle,
+    text width=14cm
+] (subtitle)
+{Architecture Understanding and Evidence-Based Decision Support};
+
+% =========================================================
+% DEVELOPER
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightblue,
+    text width=9.5cm,
+    minimum height=1.05cm,
+    below=0.55cm of subtitle
+] (developer)
+{
+    \textbf{DEVELOPER}
+    \\[2pt]
+    \scriptsize
+    ``Replace Redis with DynamoDB''
+};
+
+% =========================================================
+% UI / API
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightgreen,
+    text width=9.5cm,
+    minimum height=1.0cm,
+    below=0.28cm of developer
+] (ui)
+{
+    \textbf{ARCHON UI / API}
+    \\[2pt]
+    \scriptsize
+    React + TypeScript \quad | \quad FastAPI / REST API
+};
+
+% =========================================================
+% ORCHESTRATOR
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightorange,
+    draw=archongold,
+    text width=10.5cm,
+    minimum height=1.55cm,
+    below=0.35cm of ui
+] (orchestrator)
+{
+    \textbf{ORCHESTRATOR AGENT}
+    \\[4pt]
+    \scriptsize
+    Maintains shared state
+    \quad $\bullet$ \quad
+    Plans workflow
+    \quad $\bullet$ \quad
+    Delegates tasks
+    \\[2pt]
+    Manages evidence
+    \quad $\bullet$ \quad
+    Controls execution
+    \quad $\bullet$ \quad
+    Coordinates agents
+};
+
+% =========================================================
+% AGENT SECTION LABEL
+% =========================================================
+
+\node[
+    below=0.25cm of orchestrator,
+    font=\bfseries\small,
+    text=textdark
+] (agentlabel)
+{ACTIVE FYP AGENTS};
+
+% =========================================================
+% FIVE AGENTS
+% =========================================================
+
+\node[
+    agent,
+    below=0.25cm of agentlabel,
+    xshift=-8.4cm
+] (repo)
+{
+    \textbf{1. REPOSITORY}
+    \\
+    \textbf{INTELLIGENCE AGENT}
+    \\[7pt]
+
+    \scriptsize
+    \begin{tabular}{@{}l@{}}
+    $\bullet$ Code and config analysis\\
+    $\bullet$ Dependencies\\
+    $\bullet$ Infrastructure files\\
+    $\bullet$ Git history\\
+    $\bullet$ Tests and APIs
+    \end{tabular}
+};
+
+\node[
+    agent,
+    right=0.18cm of repo
+] (reconstruction)
+{
+    \textbf{2. ARCHITECTURE}
+    \\
+    \textbf{RECONSTRUCTION AGENT}
+    \\[7pt]
+
+    \scriptsize
+    \begin{tabular}{@{}l@{}}
+    $\bullet$ Services and components\\
+    $\bullet$ APIs and interfaces\\
+    $\bullet$ Databases / storage\\
+    $\bullet$ Dependencies\\
+    $\bullet$ Architecture patterns
+    \end{tabular}
+};
+
+\node[
+    agent,
+    right=0.18cm of reconstruction
+] (historian)
+{
+    \textbf{3. DECISION}
+    \\
+    \textbf{HISTORIAN AGENT}
+    \\[7pt]
+
+    \scriptsize
+    \begin{tabular}{@{}l@{}}
+    $\bullet$ ADR retrieval\\
+    $\bullet$ Commits and PRs\\
+    $\bullet$ Issues / discussions\\
+    $\bullet$ Design documents\\
+    $\bullet$ Rationale extraction
+    \end{tabular}
+};
+
+\node[
+    agent,
+    right=0.18cm of historian
+] (impact)
+{
+    \textbf{4. CHANGE IMPACT}
+    \\
+    \textbf{AGENT}
+    \\[7pt]
+
+    \scriptsize
+    \begin{tabular}{@{}l@{}}
+    $\bullet$ Dependency tracing\\
+    $\bullet$ Direct impact\\
+    $\bullet$ Indirect / ripple impact\\
+    $\bullet$ Affected components\\
+    $\bullet$ Architectural risks
+    \end{tabular}
+};
+
+\node[
+    securityagent,
+    right=0.18cm of impact
+] (security)
+{
+    \textbf{5. SECURITY}
+    \\
+    \textbf{AGENT}
+    \\[7pt]
+
+    \scriptsize
+    \begin{tabular}{@{}l@{}}
+    $\bullet$ Threat modeling\\
+    $\bullet$ Security implications\\
+    $\bullet$ Data sensitivity\\
+    $\bullet$ Access-control impact\\
+    $\bullet$ Compliance checks
+    \end{tabular}
+};
+
+% =========================================================
+% ORCHESTRATOR FAN-OUT
+% =========================================================
+
+\draw[flow]
+    (orchestrator.south)
+    -- ++(0,-0.18)
+    -| (repo.north);
+
+\draw[flow]
+    (orchestrator.south)
+    -- ++(0,-0.18)
+    -| (reconstruction.north);
+
+\draw[flow]
+    (orchestrator.south)
+    -- ++(0,-0.18)
+    -| (historian.north);
+
+\draw[flow]
+    (orchestrator.south)
+    -- ++(0,-0.18)
+    -| (impact.north);
+
+\draw[flow]
+    (orchestrator.south)
+    -- ++(0,-0.18)
+    -| (security.north);
+
+% =========================================================
+% SHARED KNOWLEDGE CONTAINER
+% =========================================================
+
+\node[
+    draw=archongreen,
+    dashed,
+    rounded corners=6pt,
+    line width=0.9pt,
+    fill=lightgreen!35,
+    fit={
+        (repo.south west)
+        (security.south east)
+    },
+    inner xsep=0.35cm,
+    inner ysep=0.45cm,
+    yshift=-3.1cm,
+    minimum height=3.3cm
+] (memorycontainer) {};
+
+% =========================================================
+% NEO4J
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightgreen,
+    draw=archongreen,
+    text width=7.0cm,
+    minimum height=1.7cm
+] at ([yshift=-3.25cm, xshift=-5.75cm]historian.south)
+(neo4j)
+{
+    \textbf{ARCHITECTURE \& DECISION GRAPH -- Neo4j}
+    \\[5pt]
+
+    \scriptsize
+    Services $\bullet$ APIs $\bullet$ Databases $\bullet$
+    Dependencies $\bullet$ Relationships
+    \\[2pt]
+    ADRs $\bullet$ Decisions $\bullet$ Requirements $\bullet$
+    Risks $\bullet$ Changes
+    \\[4pt]
+    \textit{``What is connected to what?''}
+};
+
+% =========================================================
+% QDRANT
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightblue,
+    draw=archonblue,
+    text width=7.0cm,
+    minimum height=1.7cm,
+    right=4cm of neo4j
+] (qdrant)
+{
+    \textbf{VECTOR / RAG MEMORY -- Qdrant}
+    \\[5pt]
+
+    \scriptsize
+    Code chunks $\bullet$ ADRs $\bullet$ Docs $\bullet$
+    Commits / diffs
+    \\[2pt]
+    Issues $\bullet$ Discussions $\bullet$ Embeddings
+    \\[4pt]
+    \textit{``What information is relevant?''}
+};
+
+% =========================================================
+% MEMORY LABEL
+% =========================================================
+
+\node[
+    above right=0.5cm and 5.75cm of neo4j.north west,
+    anchor=south west,
+    font=\bfseries\small,
+    text=textdark
+] {SHARED KNOWLEDGE \& MEMORY};
+
+% =========================================================
+% AGENTS TO MEMORY
+% =========================================================
+
+\draw[memoryflow]
+    (repo.south) -- (neo4j.north west);
+
+\draw[memoryflow]
+    (reconstruction.south) -- (neo4j.north);
+
+\draw[memoryflow]
+    (historian.south) -- (neo4j.north east);
+
+\draw[memoryflow]
+    (impact.south) -- (qdrant.north);
+
+\draw[memoryflow]
+    (security.south) -- (qdrant.north east);
+
+% =========================================================
+% NEO4J <-> QDRANT
+% =========================================================
+
+\draw[memoryflow]
+    (neo4j.east)
+    -- node[above,font=\tiny]{structured / semantic evidence}
+    (qdrant.west);
+
+% =========================================================
+% DECISION SYNTHESIZER
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightred,
+    draw=archonred,
+    text width=10.5cm,
+    minimum height=1.8cm,
+    below=0.45cm of memorycontainer.south
+] (synthesizer)
+{
+    \textbf{6. DECISION SYNTHESIZER AGENT}
+    \\[5pt]
+
+    \scriptsize
+    Combines architecture + historical rationale +
+    change impact + security evidence
+    \\[2pt]
+    Evaluates alternatives $\bullet$ trade-offs $\bullet$
+    risks $\bullet$ uncertainty
+    \\[2pt]
+    Produces evidence-backed recommendation + confidence
+};
+
+% =========================================================
+% MEMORY TO SYNTHESIZER
+% =========================================================
+
+\draw[flow]
+    (neo4j.south)
+    -- (synthesizer.north);
+
+\draw[flow]
+    (qdrant.south)
+    -- (synthesizer.north);
+
+% =========================================================
+% DECISION PACKAGE
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightgold,
+    draw=archongold,
+    text width=10.5cm,
+    minimum height=1.65cm,
+    below=0.35cm of synthesizer
+] (decision)
+{
+    \textbf{DECISION PACKAGE}
+    \\[5pt]
+
+    \scriptsize
+    Recommendation $\bullet$ Impact Report $\bullet$
+    Evidence $\bullet$ Security Impact
+    \\[2pt]
+    Alternatives $\bullet$ Risks $\bullet$ Uncertainty
+    $\bullet$ Confidence
+    \\[2pt]
+    Assumptions $\bullet$ Next Steps
+};
+
+\draw[flow]
+    (synthesizer.south)
+    -- (decision.north);
+
+% =========================================================
+% HUMAN APPROVAL
+% =========================================================
+
+\node[
+    archbox,
+    fill=lightpurple,
+    draw=archonpurple,
+    text width=10.5cm,
+    minimum height=1.0cm,
+    below=0.35cm of decision
+] (approval)
+{
+    \textbf{HUMAN APPROVAL}
+    \quad
+    \scriptsize
+    Approve \quad / \quad Reject
+    \quad / \quad Request More Analysis
+};
+
+\draw[flow]
+    (decision.south)
+    -- (approval.north);
+
+% =========================================================
+% CURRENT SCOPE BOX
+% =========================================================
+
+\node[
+    archbox,
+    fill=white,
+    draw=archonpurple,
+    dashed,
+    text width=10.5cm,
+    minimum height=1.15cm,
+    below=0.3cm of approval
+] (scope)
+{
+    \textbf{CURRENT FYP SCOPE}
+    \\[3pt]
+    \scriptsize
+    Orchestrator + Repository Intelligence +
+    Architecture Reconstruction + Decision Historian
+    \\[-1pt]
+    Change Impact + Security + Decision Synthesizer
+    \\[2pt]
+    \textit{Autonomous implementation is reserved for future work.}
+};
+
+% =========================================================
+% BACKGROUND ACTIVE SYSTEM
+% =========================================================
+
+\begin{scope}[on background layer]
+
+    \node[
+        draw=bordergray,
+        rounded corners=8pt,
+        fit={
+            (developer)
+            (ui)
+            (orchestrator)
+            (repo)
+            (reconstruction)
+            (historian)
+            (impact)
+            (security)
+            (neo4j)
+            (qdrant)
+            (synthesizer)
+            (decision)
+            (approval)
+            (scope)
+        },
+        inner sep=0.45cm
+    ] {};
+
+\end{scope}
+
+\end{tikzpicture}
+
+\end{document}
