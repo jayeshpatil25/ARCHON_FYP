@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+langchain
+langchain-community
+langchain-groq
+langchain-huggingface
+langchain-pinecone
+pinecone-client>=3.0.0
+# chromadb  # Replaced with Pinecone
+sentence-transformers
+rank-bm25
+youtube-transcript-api
+nltk
+scikit-learn
+numpy
